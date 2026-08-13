@@ -60,7 +60,8 @@
   .pill.active { background: var(--accent-dim); color: var(--accent); border-color: transparent; font-weight: 600; }
 
   ul.entities { list-style: none; margin: 0; padding: 0; }
-  li.entity { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .65rem .9rem; margin-bottom: .5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem; }
+  li.entity { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .65rem .9rem; margin-bottom: .5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem; cursor: pointer; }
+  li.entity:hover { border-color: var(--accent); }
   li.entity .main { font-weight: 600; font-size: .92rem; }
   li.entity .meta { font-size: .78rem; color: var(--text-dim); }
   li.entity .actions { display: flex; gap: .4rem; }
@@ -86,7 +87,8 @@
   .tier-badge.tier-a { background: var(--accent-dim); color: var(--accent); }
   .tier-badge.tier-b { background: var(--warn-dim); color: var(--warn); }
 
-  .step-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .9rem 1rem; margin-bottom: .7rem; }
+  .step-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .9rem 1rem; margin-bottom: .7rem; cursor: pointer; }
+  .step-card:hover { border-color: var(--accent); }
   .step-card-head { display: flex; align-items: center; gap: .7rem; margin-bottom: .5rem; }
   .step-circle { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85rem; flex-shrink: 0; background: var(--bg); border: 1px solid var(--border); color: var(--text-dim); }
   .step-circle.completed { background: var(--ok-dim); color: var(--ok); border-color: transparent; }
@@ -553,6 +555,7 @@ function renderFramework() {
 
   state.frameworkSteps.forEach(s => {
     const card = document.createElement("div"); card.className = "step-card";
+    card.addEventListener("click", () => openStepForm(s.id));
     const head = document.createElement("div"); head.className = "step-card-head";
     head.innerHTML = `<div class="step-circle ${s.status}"></div><div style="flex:1"><div class="step-title"></div><div class="step-desc"></div></div>`;
     head.querySelector(".step-circle").textContent = s.id;
@@ -569,9 +572,6 @@ function renderFramework() {
       taskList.appendChild(li);
     });
     card.appendChild(taskList);
-    const editBtn = document.createElement("button"); editBtn.className = "btn small"; editBtn.style.marginTop = ".6rem";
-    editBtn.textContent = "Edit"; editBtn.addEventListener("click", () => openStepForm(s.id));
-    card.appendChild(editBtn);
     app.appendChild(card);
   });
 }
@@ -648,6 +648,7 @@ function renderProjects() {
 }
 function projectRow(p) {
   const li = document.createElement("li"); li.className = "entity";
+  li.addEventListener("click", () => openProjectForm(p.id));
   const left = document.createElement("div"); left.style.flex = "1";
   left.innerHTML = `<div class="main"></div><div class="meta"></div>`;
   left.querySelector(".main").textContent = `${p.name} (${p.id})`;
@@ -656,11 +657,6 @@ function projectRow(p) {
   const bar = barRow("Progress", p.progress, 100, `${p.progress}%`); bar.style.marginTop = ".4rem"; bar.style.marginBottom = "0";
   left.appendChild(bar);
   li.appendChild(left);
-  const actions = document.createElement("div"); actions.className = "actions";
-  const editBtn = document.createElement("button"); editBtn.className = "btn small"; editBtn.textContent = "Edit";
-  editBtn.addEventListener("click", () => openProjectForm(p.id));
-  actions.appendChild(editBtn);
-  li.appendChild(actions);
   return li;
 }
 function openProjectForm(id) {
@@ -805,17 +801,13 @@ function renderDocuments() {
   if (!state.documents.length) app.appendChild(emptyMsg("No documents yet."));
   state.documents.forEach(d => {
     const li = document.createElement("li"); li.className = "entity";
+    li.addEventListener("click", () => openDocForm(d.id));
     const left = document.createElement("div");
     left.innerHTML = `<div class="main"></div><div class="meta"></div>`;
     left.querySelector(".main").textContent = d.name;
     left.querySelector(".meta").textContent = `${d.type} · ${d.author} · ${d.date}`;
     left.insertAdjacentHTML("beforeend", tag(d.status, statusClass(d.status)));
     li.appendChild(left);
-    const actions = document.createElement("div"); actions.className = "actions";
-    const editBtn = document.createElement("button"); editBtn.className = "btn small"; editBtn.textContent = "Edit";
-    editBtn.addEventListener("click", () => openDocForm(d.id));
-    actions.appendChild(editBtn);
-    li.appendChild(actions);
     ul.appendChild(li);
   });
 }
@@ -877,17 +869,13 @@ function renderAutomation() {
   if (!state.automations.length) app.appendChild(emptyMsg("No workflows yet."));
   state.automations.forEach(a => {
     const li = document.createElement("li"); li.className = "entity";
+    li.addEventListener("click", () => openAutomationForm(a.id));
     const left = document.createElement("div");
     left.innerHTML = `<div class="main"></div><div class="meta"></div>`;
     left.querySelector(".main").textContent = a.name;
     left.querySelector(".meta").textContent = a.description;
     left.insertAdjacentHTML("beforeend", tag(a.status, statusClass(a.status)));
     li.appendChild(left);
-    const actions = document.createElement("div"); actions.className = "actions";
-    const editBtn = document.createElement("button"); editBtn.className = "btn small"; editBtn.textContent = "Edit";
-    editBtn.addEventListener("click", () => openAutomationForm(a.id));
-    actions.appendChild(editBtn);
-    li.appendChild(actions);
     ul.appendChild(li);
   });
 }
@@ -946,17 +934,13 @@ function renderInventory() {
   if (!state.inventory.length) app.appendChild(emptyMsg("No inventory items yet."));
   state.inventory.forEach(i => {
     const li = document.createElement("li"); li.className = "entity";
+    li.addEventListener("click", () => openInventoryForm(i.id));
     const left = document.createElement("div");
     left.innerHTML = `<div class="main"></div><div class="meta"></div>`;
     left.querySelector(".main").textContent = i.name;
     left.querySelector(".meta").textContent = `${i.type} · ${money(i.cost)} · Expiry: ${i.expiry || "—"}`;
     left.insertAdjacentHTML("beforeend", tag(i.status, statusClass(i.status)));
     li.appendChild(left);
-    const actions = document.createElement("div"); actions.className = "actions";
-    const editBtn = document.createElement("button"); editBtn.className = "btn small"; editBtn.textContent = "Edit";
-    editBtn.addEventListener("click", () => openInventoryForm(i.id));
-    actions.appendChild(editBtn);
-    li.appendChild(actions);
     ul.appendChild(li);
   });
 }
@@ -1017,6 +1001,7 @@ function renderTeam() {
   app.appendChild(ul);
   state.team.forEach(m => {
     const li = document.createElement("li"); li.className = "entity";
+    li.addEventListener("click", () => openMemberForm(m.id));
     const left = document.createElement("div"); left.style.display = "flex"; left.style.gap = ".6rem"; left.style.alignItems = "center";
     left.innerHTML = `<span class="avatar"></span><div><div class="main"></div><div class="meta"></div></div>`;
     left.querySelector(".avatar").textContent = initials(m.name);
@@ -1024,9 +1009,6 @@ function renderTeam() {
     left.querySelector(".meta").textContent = `${m.role} · ${m.email}`;
     li.appendChild(left);
     left.insertAdjacentHTML("beforeend", tag(m.status, statusClass(m.status)));
-    const editBtn = document.createElement("button"); editBtn.className = "btn small"; editBtn.textContent = "Edit";
-    editBtn.addEventListener("click", () => openMemberForm(m.id));
-    li.appendChild(editBtn);
     ul.appendChild(li);
   });
 }
